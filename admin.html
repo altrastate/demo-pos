@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Staff POS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+:root{--abg:light-dark(#f5f3f1,#120e0b);--tint:color-mix(in srgb,var(--p) 11%,var(--card))}
+html,body{height:100%}
+body{background:var(--abg);font-size:15px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* frame */
+.frame{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.side{background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px;position:sticky;top:0;height:100vh}
+.side .brand{display:flex;align-items:center;gap:10px;font-weight:700;text-transform:uppercase;font-size:15px;padding:4px 8px 18px;border-bottom:1px solid var(--line);margin:0 0 16px;text-decoration:none}
+.side .brand .logo{width:34px;height:34px;font-size:13px;box-shadow:none}
+.snav{display:grid;gap:4px}
+.snav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;text-decoration:none;font-weight:500;color:var(--mut)}
+.snav a:hover{background:var(--surf)}
+.snav a.on{background:var(--tint);color:var(--p);font-weight:600}
+.snav a b{margin-left:auto;background:var(--p);color:#fff;font-size:11px;border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px}
+.side .low{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+.side .cap{font-size:12px;color:var(--mut);padding:0 14px 6px}
+.mainc{display:flex;flex-direction:column;min-width:0}
+.bar{display:flex;align-items:center;gap:14px;padding:14px clamp(16px,2.5vw,28px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:15}
+.bar h1{font-size:22px;margin-right:auto;letter-spacing:-.01em}
+.bell{position:relative;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--p);padding:0}
+.bell b{position:absolute;top:-5px;right:-5px;background:var(--p);color:#fff;font-size:11px;border-radius:999px;min-width:19px;height:19px;display:grid;place-items:center;padding:0 5px}
+.bell b[data-n="0"]{display:none}
+.who{display:flex;align-items:center;gap:10px;padding-left:14px;border-left:1px solid var(--line)}
+.av{width:40px;height:40px;border-radius:10px;background:var(--p);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;opacity:.92}
+.who small{display:block;color:var(--mut);font-size:12px;line-height:1.2}
+.who strong{font-size:14px;line-height:1.2}
+.page{padding:20px clamp(16px,2.5vw,28px) 28px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+/* tools */
+.tools .sb{flex:1 1 180px;max-width:300px;position:relative}
+.tools .sb input{padding-left:40px;background:var(--card)}
+.tools .sb svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut)}
+.tools select{flex:0 1 150px;width:auto;background:var(--card)}
+.tools .btn.pri{margin-left:auto;border-radius:12px}
+/* order cards */
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-top:16px}
+.oc{background:var(--card);border:1.5px solid transparent;border-radius:16px;padding:16px;display:grid;gap:12px;cursor:pointer;transition:border-color .15s}
+.oc:hover{border-color:var(--line)}
+.oc.sel{border-color:color-mix(in srgb,var(--p) 55%,transparent)}
+.oc .h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.oc .h b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oc .h small{color:var(--mut);font-size:12px}
+.oc .dt{display:flex;justify-content:space-between;font-size:13px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.it{width:100%;border-collapse:collapse;font-size:13px}
+.it th{font-weight:500;color:var(--mut);font-size:12px;text-align:left;padding:0 0 6px}
+.it td{padding:3px 0}
+.it .q{text-align:center;width:3em}.it .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.oc .tot{display:flex;justify-content:space-between;font-weight:700;padding-top:10px;border-top:1px dashed var(--line);margin-top:auto}
+.oc .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oc .acts .btn{min-height:40px;padding:8px 10px;font-size:14px;border-radius:10px}
+.btn.soft{background:var(--surf);border-color:transparent}
+.btn.pri{background:var(--p);border-color:var(--p)}
+.st{font-size:12px;font-weight:600;padding:3px 9px;border-radius:7px;white-space:nowrap}
+.st.Preparing{background:light-dark(#e7eefc,#1d2a44);color:light-dark(#3060c8,#8fb0ff)}
+.st.Ready{background:light-dark(#fff3dc,#3a2c10);color:light-dark(#a8670a,#f5c063)}
+.st.Completed{background:light-dark(#e3f6ea,#12301f);color:var(--ok)}
+.st.Cancelled{background:light-dark(#fde8e6,#3a1714);color:var(--bad)}
+.more{display:block;margin:18px auto 0}
+/* side panel */
+.panel{background:var(--card);border-radius:16px;padding:18px;position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto;display:grid;gap:14px}
+.panel .ph{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panel .ph h2{font-size:17px}
+.panel .ph select{width:auto;min-height:36px;padding:4px 10px;font-size:14px;border-radius:999px}
+.panel .rc{font-weight:600}
+.panel .meta{color:var(--mut);font-size:13px;display:grid;gap:2px}
+.pi{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.pi .th{width:52px;height:52px;border-radius:12px;overflow:hidden}.pi .th svg{width:100%;height:100%}
+.pi b{font-size:14px}.pi small{display:block;color:var(--mut);font-size:12px}
+.pi .pr{font-weight:700;font-size:13px;margin-top:2px}
+.ps{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+.ps div{display:flex;justify-content:space-between}
+.ps .g{font-weight:800;font-size:17px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.pa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.pa .btn{min-height:44px;border-radius:12px}
+.note{background:var(--surf);border-radius:10px;padding:8px 12px;font-size:13px}
+/* register */
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;margin-top:12px}
+.pcard{position:relative;background:var(--card);border:1.5px solid transparent;border-radius:14px;padding:8px;text-align:left;display:grid;gap:4px;font:inherit;color:inherit}
+.pcard:hover{border-color:color-mix(in srgb,var(--p) 45%,transparent)}
+.pcard .im{border-radius:10px;overflow:hidden;aspect-ratio:4/3;display:block}.pcard .im svg{width:100%;height:100%;display:block}
+.pcard .nm{font-weight:600;font-size:14px;line-height:1.25;padding:2px 4px 0}
+.pcard .ft{display:flex;justify-content:space-between;align-items:center;padding:0 4px 2px;font-size:13px}
+.pcard .ft b{font-size:14px}
+.pcard[disabled]{opacity:.55;cursor:not-allowed}
+.pcard .badge{top:14px;left:14px;font-size:11px}
+.cl{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.cl .th{width:44px;height:44px;border-radius:10px;overflow:hidden}.cl .th svg{width:100%;height:100%}
+.cl b{font-size:14px;display:block}
+.cl .rm{border:0;background:none;color:var(--mut);font-size:12px;padding:0;text-decoration:underline}
+.two{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px}
+.paym{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.paym button{min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.paym button.on{background:var(--tint);color:var(--p);border-color:var(--p)}
+.cbar{display:none}
+/* tables & reports */
+.tcard{background:var(--card);border-radius:16px;padding:6px 8px;margin-top:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:16px 0}
+.kpi{background:var(--card);border-radius:16px;padding:16px 18px}
+.kpi span{color:var(--mut);font-size:13px;font-weight:500}
+.kpi b{display:block;font-size:clamp(22px,2.6vw,28px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi small{color:var(--mut);font-size:12px}
+.charts{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
+.box{background:var(--card);border-radius:16px;padding:18px 20px}
+.box h3{font-size:16px;margin-bottom:14px}
+.cols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;height:220px}
+.col{display:grid;grid-template-rows:auto 1fr auto;height:100%;text-align:center;gap:6px;font-size:12px}
+.col .v{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.col .bb{align-self:end;background:color-mix(in srgb,var(--p) 28%,transparent);border-radius:8px 8px 0 0}
+.col.today .bb{background:var(--p)}
+.col .d{color:var(--mut)}
+.hb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.hb .tr{background:var(--surf);border-radius:4px;height:12px}.hb .tr i{display:block;height:100%;background:var(--p);border-radius:4px}
+.hb .tr.a i{background:var(--a)}
+.invq{display:inline-flex;align-items:center;gap:6px}
+.invq input{width:70px;text-align:right;min-height:36px;padding:4px 8px}
+.ptin{width:92px;min-height:36px;padding:4px 8px;text-align:right}
+.sechead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+/* product photos in inventory */
+.invp{display:flex;align-items:center;gap:12px}
+.ith{position:relative;width:64px;height:48px;border-radius:10px;overflow:hidden;border:1px solid var(--line);padding:0;background:var(--surf);flex:none}
+.ith svg,.ith img{width:100%;height:100%;display:block;object-fit:cover}
+.ith i{position:absolute;inset:auto 0 0 0;background:rgb(0 0 0/.55);color:#fff;font-size:10px;font-style:normal;font-weight:600;padding:1px 0;text-align:center}
+/* employees */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:16px}
+.scard{background:var(--card);border-radius:16px;padding:18px;display:grid;gap:12px}
+.scard.off{opacity:.6}
+.scard .h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.scard .h b{display:block}.scard .h small{color:var(--mut);font-size:13px}
+.scard dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:13px}
+.scard dt{color:var(--mut)}.scard dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.acc-h{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.acc-h .av{width:56px;height:56px;font-size:18px;border-radius:14px}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:0 0 18px}
+.mini div{background:var(--surf);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--mut)}
+.mini b{display:block;font-size:17px;color:var(--ink);white-space:nowrap}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fgrid .full{grid-column:1/-1}
+.fsec{border-top:1px solid var(--line);padding-top:16px;margin-top:18px;display:grid;gap:12px}
+.fsec h3{font-size:16px}
+@media(max-width:600px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+/* lock */
+.lock{min-height:100%;display:grid;place-items:center;padding:16px;background:radial-gradient(120% 100% at 30% 0%,color-mix(in srgb,var(--p) 35%,var(--abg)),var(--abg) 60%)}
+.lock form{background:var(--card);border-radius:20px;padding:32px;width:min(380px,100%);display:grid;gap:14px;text-align:center;box-shadow:0 30px 60px -30px rgb(60 30 10/.5)}
+.lock .logo{margin:0 auto;width:56px;height:56px;font-size:20px}
+.lock input{text-align:center;font-size:24px;letter-spacing:.4em}
+@media(max-width:1180px){.split{grid-template-columns:minmax(0,1fr)}.split>.panel.od{display:none}.split>.panel.cart{position:static;max-height:none}
+.cbar{display:flex;position:sticky;bottom:0;z-index:15;justify-content:space-between;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:10px clamp(16px,2.5vw,28px);font-weight:600}.cbar .btn{min-height:40px}.charts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.frame{grid-template-columns:minmax(0,1fr)}.side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;align-items:center;padding:8px 12px;gap:8px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
+.side .brand{border:0;padding:0 6px 0 0;margin:0}.side .brand span{display:none}.side>*,.snav a{flex:none}.snav{display:flex;gap:4px}.snav a{padding:9px 12px;white-space:nowrap;gap:8px}.side .low{margin:0;border:0;padding:0;display:flex}.side .cap{display:none}
+.bar{position:static}.who div{display:none}}
+@media(max-width:600px){.tools .sb{max-width:none}.tools .btn.pri{margin-left:0}.ogrid{grid-template-columns:minmax(0,1fr)}.cols{gap:4px}.hb{grid-template-columns:minmax(0,7em) minmax(0,1fr) 3em}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div id="root" style="min-height:100%"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-orders" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M8 11h8M8 15h5"/></symbol>
+ <symbol id="i-pos" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4M7 9h4"/></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8 12 4l8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19h16M7 16v-5M12 16V7M17 16v-8"/></symbol>
+ <symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 9h16l-1-4H5zM5 9v10h14V9M10 19v-5h4v5"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/></symbol>
+</defs></svg>
+<script src="store.js"></script>
+<script>
+{
+const {B,CATS,esc,money,when,dayKey,calc,api,sold,filterProducts,art,logo,toast,modal,closeModal,receipt,receiptText,resizeImage,safeImg}=App;
+const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+const F={q:"",cat:"All",sort:"popular",instock:false};
+const OF={q:"",channel:"All",status:"All",limit:12};
+let cart={},disc={type:"%",value:0},pay=B.posPayments[0],cust="",tendered="",sel=null;
+const STATUSES=["Preparing","Ready for pickup","Completed","Cancelled"];
+const NEXT={"Preparing":["Mark ready","Ready for pickup"],"Ready for pickup":["Complete","Completed"]};
+const root=document.getElementById("root");
+
+api.watchStaff();
+const me=()=>api.currentStaff();
+const myId=()=>(me()||{}).id||"";
+const isMgr=()=>{const m=me();return !!m&&m.role==="Manager"};
+const ROLES=["Manager","Cashier","Baker","Barista","Shift lead"];
+const stc=s=>s.split(" ")[0];
+const ini=n=>(n||"W").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+const time=t=>new Date(t).toLocaleTimeString(B.locale,{timeZone:B.timeZone,hour:"2-digit",minute:"2-digit"});
+const date=t=>new Date(t).toLocaleDateString(B.locale,{timeZone:B.timeZone,weekday:"short",month:"long",day:"numeric",year:"numeric"});
+const pending=()=>api.orders().filter(o=>o.status==="Preparing").length;
+
+function lock(){
+  const ready=api.staffReady(), setupNeeded=api.needsSetup(), broken=!!api.error()&&(setupNeeded||api.mode()==="supabase");
+  let body;
+  if(!ready) body=`<h2>Connecting…</h2><p class="mut" style="margin:0">${api.isSlow()?"The shop database isn't answering yet. It will connect by itself.":"Loading staff accounts from the shop database."}</p>`;
+  else if(broken) body=`<h2>Can't open the staff area</h2><p class="mut" style="margin:0">${esc(api.error())}</p>`;
+  else if(setupNeeded) body=`<h2>Set up ${esc(B.name)}</h2><p class="mut" style="margin:0">No staff accounts yet. Create the manager account; managers can then add employees and change PINs.</p>
+   <label class="f" style="text-align:left">Your name<input id="su-name" autocomplete="name"></label>
+   <label class="f" style="text-align:left">Choose a PIN (4 to 8 digits)<input id="su-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
+   <label class="f" style="text-align:left">Repeat the PIN<input id="su-pin2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"><span class="err" id="su-err"></span></label>
+   <button class="btn pri big" id="su-go">Create manager account</button>`;
+  else body=`<h2>${esc(B.name)} staff</h2><p class="mut" style="margin:0">Sign in with your name and PIN.</p>
+   <label class="f" style="text-align:left">Your name<input id="lg-name" autocomplete="username" autocapitalize="words" placeholder="Full name as set up by your manager"></label>
+   <label class="f" style="text-align:left">PIN<input id="pinv" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password"></label>
+   <span class="err" id="lg-err" style="text-align:left"></span>
+   <button class="btn pri big">Unlock</button>`;
+  root.innerHTML=`<div class="lock"><form id="${!ready||broken?"wait":setupNeeded?"setup":"pin"}" novalidate>${logo()}${body}
+   <p class="mut" style="font-size:12px;margin:0">${broken?"":api.mode()==="local"?"Offline demo: no shared database here, so accounts stay in this browser.":api.mode()==="supabase"?"Connected to Supabase. PINs are checked on the server.":"PINs are a simple lock for a shared till, not full security."}</p></form></div>`;
+  const f=root.querySelector("#lg-name,#su-name"); if(f)f.focus();
+}
+const TITLES={orders:"Orders",register:"Register",inventory:"Inventory",reports:"Reports",employees:"Employees"};
+function shell(){
+  const m=me();
+  root.innerHTML=`<div class="frame"><aside class="side">
+   <a class="brand" href="#orders">${logo()}<span>${esc(B.name)}</span></a>
+   <nav class="snav" aria-label="Workspace">
+    <a href="#orders" data-r="orders">${ic("orders")}Orders<b id="navn"></b></a>
+    <a href="#register" data-r="register">${ic("pos")}Register</a>
+    <a href="#inventory" data-r="inventory">${ic("box")}Inventory</a>
+    ${isMgr()?`<a href="#reports" data-r="reports">${ic("chart")}Reports</a><a href="#employees" data-r="employees">${ic("users")}Employees</a>`:""}</nav>
+   <div class="low snav"><div class="cap">Shortcuts</div><a href="index.html">${ic("shop")}View shop</a><a href="#" data-act="logout">${ic("lock")}Lock</a></div>
+  </aside><div class="mainc">
+   <header class="bar"><h1 id="ttl"></h1>${api.mode()==="local"?`<span class="st Ready" title="No shared database in this view">Offline demo</span>`:""}<button class="bell" data-act="bell" aria-label="New orders">${ic("bell")}<b id="belln" data-n="0"></b></button>
+    <button class="who" data-act="account" style="border-top:0;border-right:0;border-bottom:0;background:none;text-align:left;font:inherit;color:inherit"><span class="av">${esc(ini(m.name))}</span><div><strong>${esc(m.name)}</strong><small>${esc(m.role)} · My account</small></div></button></header>
+   <main class="page" id="main"></main></div></div>`;
+}function counts(){const n=pending();const b=document.getElementById("belln");if(b){b.textContent=n;b.dataset.n=n}const v=document.getElementById("navn");if(v){v.textContent=n||"";v.style.display=n?"":"none"}}
+
+/* ---------- Orders ---------- */
+function ordersView(){
+  return `<div class="split"><section>
+   <div class="tools"><label class="sb">${ic("search")}<input type="search" id="oq" placeholder="Search by name or order no." value="${esc(OF.q)}" aria-label="Search orders"></label>
+    <select id="ost" aria-label="Status">${["Active","All",...STATUSES].map(s=>`<option value="${s}" ${OF.status===s?"selected":""}>${s==="Active"?"In progress":s==="All"?"All statuses":s}</option>`).join("")}</select>
+    <select id="och" aria-label="Channel">${["All","POS","Online"].map(c=>`<option value="${c}" ${OF.channel===c?"selected":""}>${c==="All"?"All channels":c==="POS"?"In store":"Online"}</option>`).join("")}</select>
+    <a class="btn pri" href="#register">${ic("plus")}New order</a></div>
+   <div id="ogrid"></div></section><aside class="panel od" id="od"></aside></div>`;
+}
+function filtered(){
+  const q=OF.q.trim().toLowerCase();
+  return api.orders().filter(o=>(OF.channel==="All"||o.channel===OF.channel)&&(OF.status==="All"||(OF.status==="Active"?(o.status==="Preparing"||o.status==="Ready for pickup"):o.status===OF.status))&&(!q||(o.id+" "+o.customer+" "+o.email).toLowerCase().includes(q)));
+}
+function ocard(o){
+  const nx=NEXT[o.status];
+  return `<article class="oc ${o.id===sel?"sel":""}" data-act="sel" data-id="${esc(o.id)}">
+   <div class="h"><span class="av">${esc(ini(o.customer))}</span><div><b>${esc(o.customer)}</b><small>Order #${esc(o.id)} · ${o.channel==="POS"?(o.staffName?"In store · "+esc(o.staffName):"In store"):"Online"}</small></div><span class="st ${stc(o.status)}">${esc(o.status==="Ready for pickup"?"Ready":o.status)}</span></div>
+   <div class="dt"><span>${esc(date(o.date))}</span><b>${esc(time(o.date))}</b></div>
+   <table class="it"><thead><tr><th>Items</th><th class="q">Qty</th><th class="r">Price</th></tr></thead><tbody>
+    ${o.items.slice(0,3).map(i=>`<tr><td>${esc(i.name)}</td><td class="q">${i.qty}</td><td class="r">${money(i.price*i.qty)}</td></tr>`).join("")}
+    ${o.items.length>3?`<tr><td class="mut">+${o.items.length-3} more</td><td></td><td></td></tr>`:""}</tbody></table>
+   <div class="tot"><span>Total</span><span class="num">${money(o.total)}</span></div>
+   <div class="acts"><button class="btn soft" data-act="details" data-id="${esc(o.id)}">See details</button>
+    ${nx?`<button class="btn pri" data-act="advance" data-id="${esc(o.id)}" data-to="${nx[1]}">${nx[0]}</button>`:`<button class="btn pri" data-act="receipt" data-id="${esc(o.id)}">Receipt</button>`}</div></article>`;
+}
+function renderOrders(){
+  const g=document.getElementById("ogrid"); if(!g)return;
+  const list=filtered();
+  if(!sel||!api.orders().find(o=>o.id===sel))sel=(list[0]||api.orders()[0]||{}).id;
+  g.innerHTML=list.length?`<div class="ogrid">${list.slice(0,OF.limit).map(ocard).join("")}</div>${list.length>OF.limit?`<button class="btn more" data-act="more">Show more (${list.length-OF.limit} left)</button>`:""}`
+   :`<div class="empty" style="margin-top:16px"><b>${OF.status==="Active"?"No orders in progress":"No orders match"}</b>${OF.status==="Active"?"New online and in-store orders will appear here.":"Try another status or clear the search."}</div>`;
+  renderDetails();
+}
+function detailsHTML(o){
+  if(!o)return `<div class="empty"><b>No order selected</b>Pick an order to see its details.</div>`;
+  return `<div class="ph"><h2>Order details</h2><select class="ostat" data-id="${esc(o.id)}" aria-label="Status">${STATUSES.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select></div>
+   <div><div class="rc">Recipient: ${esc(o.customer)}</div><div class="meta"><span>${esc(date(o.date))} at ${esc(time(o.date))}</span><span>#${esc(o.id)} · ${o.channel==="POS"?"In store":"Online"} · ${esc(o.payment)}</span>${o.pickup?`<span>Pickup: ${esc(o.pickup)}</span>`:""}${o.email?`<span>${esc(o.email)}${o.phone?" · "+esc(o.phone):""}</span>`:""}</div></div>
+   ${o.notes?`<div class="note"><b>Note:</b> ${esc(o.notes)}</div>`:""}
+   <div>${o.items.map(i=>{const p=api.product(i.id);return `<div class="pi"><span class="th">${p?art(p):""}</span><div><b>${esc(i.name)}</b><small>Category: ${esc(p?p.cat:"—")}</small><div class="pr">${i.qty>1?i.qty+" × ":""}${money(i.price)}</div></div></div>`}).join("")}</div>
+   <div class="ps"><div><span class="mut">Items (${o.items.reduce((a,i)=>a+i.qty,0)})</span><span class="num">${money(o.sub)}</span></div>
+    ${o.disc?`<div><span class="mut">Discount</span><span class="num">−${money(o.disc)}</span></div>`:""}
+    <div><span class="mut">Tax (${(B.taxRate*100).toFixed(2)} %)</span><span class="num">${money(o.tax)}</span></div>
+    <div class="g"><span>Total</span><span class="num">${money(o.total)}</span></div></div>
+   <div class="pa"><button class="btn pri" data-act="copyr" data-id="${esc(o.id)}">Copy bill</button><button class="btn" data-act="receipt" data-id="${esc(o.id)}">Receipt</button></div>`;
+}
+function renderDetails(){const d=document.getElementById("od");if(d)d.innerHTML=detailsHTML(api.orders().find(o=>o.id===sel));}
+
+/* ---------- Register ---------- */
+function registerView(){
+  return `<div class="split"><section><div class="tools"><label class="sb">${ic("search")}<input type="search" id="q" placeholder="Search name, category or SKU" value="${esc(F.q)}" aria-label="Search products"></label>
+     <select id="sort" aria-label="Sort"><option value="popular">Best sellers</option><option value="name">Name A–Z</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>
+     <label class="chk"><input type="checkbox" id="instock" ${F.instock?"checked":""}> In stock only</label></div>
+    <div class="chips" id="chips"></div><div class="pg" id="grid"></div></section>
+   <aside class="panel cart" id="cart" aria-label="Current sale"></aside></div><div class="cbar" id="cbar"></div>`;
+}
+const cartItems=()=>Object.entries(cart).map(([id,qty])=>{const p=api.product(id);return p&&qty>0?{id,name:p.name,price:p.price,qty}:null}).filter(Boolean);
+function renderGrid(){
+  const g=document.getElementById("grid"); if(!g)return;
+  document.getElementById("chips").innerHTML=["All",...CATS].map(c=>`<button class="chip ${F.cat===c?"on":""}" data-act="cat" data-c="${c}">${c}</button>`).join("");
+  document.getElementById("sort").value=F.sort;
+  const ps=filterProducts(F);
+  g.innerHTML=ps.length?ps.map(p=>{const left=p.stock-(cart[p.id]||0);return `<button class="pcard" data-act="add" data-id="${esc(p.id)}" ${left<=0?"disabled":""}>
+    <span class="im">${art(p)}</span>${p.stock<=0?`<span class="badge out">Sold out</span>`:p.stock<=B.lowStock?`<span class="badge low">Low: ${p.stock}</span>`:""}
+    <span class="nm">${esc(p.name)}</span><span class="ft"><b>${money(p.price)}</b><span class="mut">${p.stock} left</span></span></button>`}).join("")
+   :`<div class="empty"><b>No products match</b>Clear the search or pick another category.</div>`;
+}
+function renderCart(){
+  const c=document.getElementById("cart"); if(!c)return;
+  const items=cartItems(); const t=calc(items,disc);
+  const cashShort=pay==="Cash"&&tendered!==""&&+tendered<t.total;
+  c.innerHTML=`<div class="ph"><h2>Current sale</h2>${items.length?`<button class="btn" data-act="clearcart" style="min-height:34px;padding:4px 12px;font-size:13px">Clear</button>`:""}</div>
+   <div>${items.length?items.map(i=>`<div class="cl"><span class="th">${art(api.product(i.id))}</span><div><b>${esc(i.name)}</b>
+     <span class="qty"><button class="icon" data-act="q" data-id="${esc(i.id)}" data-d="-1" aria-label="Fewer">−</button><b>${i.qty}</b><button class="icon" data-act="q" data-id="${esc(i.id)}" data-d="1" aria-label="More">+</button></span></div>
+     <div style="display:grid;justify-items:end;gap:4px"><b class="num">${money(i.price*i.qty)}</b><button class="rm" data-act="rm" data-id="${esc(i.id)}">Remove</button></div></div>`).join("")
+   :`<div class="empty" style="padding:24px 14px"><b>No items yet</b>Tap a product to start a sale.</div>`}</div>
+   <label class="f">Customer (optional)<input id="cust" value="${esc(cust)}" placeholder="Walk-in"></label>
+   <div class="f" style="display:grid;gap:6px"><b style="font-size:14px">Discount</b><div class="two"><select id="dtype" aria-label="Discount type"><option value="%" ${disc.type==="%"?"selected":""}>%</option><option value="$" ${disc.type==="$"?"selected":""}>${esc(B.currency)}</option></select><input id="dval" type="number" min="0" step="0.01" inputmode="decimal" value="${disc.value||""}" placeholder="0" aria-label="Discount amount"></div></div>
+   <div class="ps"><div><span class="mut">Items (${items.reduce((a,i)=>a+i.qty,0)})</span><span class="num">${money(t.sub)}</span></div>
+    ${t.disc?`<div><span class="mut">Discount</span><span class="num">−${money(t.disc)}</span></div>`:""}
+    <div><span class="mut">Tax (${(B.taxRate*100).toFixed(2)} %)</span><span class="num">${money(t.tax)}</span></div>
+    <div class="g"><span>Total</span><span class="num">${money(t.total)}</span></div></div>
+   <div style="display:grid;gap:6px"><b style="font-size:14px">Payment</b><div class="paym">${B.posPayments.map(m=>`<button class="${m===pay?"on":""}" data-act="pay" data-m="${esc(m)}">${esc(m)}</button>`).join("")}</div></div>
+   ${pay==="Cash"?`<label class="f">Cash tendered<input id="tend" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(tendered)}" class="${cashShort?"invalid":""}" placeholder="${t.total.toFixed(2)}">
+     <span class="${cashShort?"err":"mut"}" id="chg" style="font-weight:500;font-size:13px">${cashShort?`Short by ${money(t.total-tendered)}`:tendered!==""?`Change due ${money(tendered-t.total)}`:"Leave blank for exact cash"}</span></label>`:""}
+   <button class="btn pri big" data-act="charge" id="charge" ${items.length?"":"disabled"} style="border-radius:12px">Charge ${money(t.total)}</button>
+   <p class="demo" style="margin:0">Demo mode: card, wallet and gift card payments are simulated.</p>`;
+  const bar=document.getElementById("cbar");
+  if(bar){bar.innerHTML=items.length?`<span>${items.reduce((a,i)=>a+i.qty,0)} items · ${money(t.total)}</span><a class="btn pri" href="#cart" data-act="tocart">Review &amp; charge</a>`:"";bar.style.visibility=items.length?"visible":"hidden"}
+}
+async function charge(){
+  const items=cartItems(); if(!items.length){toast("Add at least one item first","bad");return}
+  const t=calc(items,disc);
+  if(pay==="Cash"&&tendered!==""&&+tendered<t.total){toast(`Cash tendered is short by ${money(t.total-tendered)}`,"bad");return}
+  const btn=document.getElementById("charge"); btn.classList.add("busy"); btn.textContent=pay==="Cash"?"Recording sale…":`Processing ${pay.toLowerCase()} (demo)…`;
+  try{
+    const o=await api.placeOrder({...t,channel:"POS",customer:cust.trim()||"Walk-in",email:"",payment:pay,status:"Completed",tendered:pay==="Cash"&&tendered!==""?+tendered:0,staffId:myId(),staffName:(me()||{}).name||""});
+    cart={};disc={type:"%",value:0};cust="";tendered="";sel=o.id;
+    showReceipt(o,true); render();
+  }catch(err){toast(err.message,"bad");renderCart()}
+}
+function showReceipt(o,fresh){
+  modal(`${fresh?`<h2>Sale complete</h2><p class="mut" style="margin:6px 0 0">${money(o.total)} paid by ${esc(o.payment)}${o.tendered?` · change ${money(o.tendered-o.total)}`:""}</p>`:`<h2>Order ${esc(o.id)}</h2>`}
+   ${receipt(o)}<div class="tools" style="margin-top:16px">${fresh?`<button class="btn pri" data-act="close">New sale</button>`:""}<button class="btn" data-act="copyr" data-id="${esc(o.id)}">Copy bill</button></div>`);
+}
+
+/* ---------- Inventory ---------- */
+function inventoryView(){
+  const ps=api.products(); const low=ps.filter(p=>p.stock>0&&p.stock<=B.lowStock).length,out=ps.filter(p=>p.stock<=0).length;
+  return `<div class="sechead"><p class="mut" style="margin:0">${out} sold out · ${low} running low (at or below ${B.lowStock}) · changes show on the online shop straight away</p>
+   <div class="tools">${api.mode()==="local"?`<button class="btn" data-act="reset">Reset demo data</button>`:""}<button class="btn pri" data-act="addprod">${ic("plus")}Add product</button></div></div>
+   ${!ps.length?`<div class="empty" style="margin-top:16px"><b>${api.isLoaded("products")?"No products yet":"Loading products…"}</b>${api.isLoaded("products")?"Add your first product; it appears on the online shop straight away.":""}</div>`:""}
+   <div class="tcard"><div class="scroll"><table class="t stack"><thead><tr><th>Product</th><th>SKU</th><th>Category</th><th class="num">Price</th><th>Stock</th><th>Status</th><th>Featured online</th></tr></thead><tbody>
+   ${[...ps].sort((a,b)=>a.stock-b.stock).map(p=>`<tr><td><span class="invp"><button class="ith" data-act="photo" data-id="${esc(p.id)}" aria-label="Photo for ${esc(p.name)}" title="${safeImg(p.image)?"Change photo":"Add a photo"}">${art(p)}<i>${safeImg(p.image)?"Change":"+ Photo"}</i></button><b>${esc(p.name)}</b></span></td><td class="mut">${esc(p.sku)}</td><td>${esc(p.cat)}</td>
+    <td class="num"><input class="ptin" type="number" min="0" step="0.05" value="${p.price.toFixed(2)}" data-price="${esc(p.id)}" aria-label="Price of ${esc(p.name)}"></td>
+    <td><span class="invq"><button class="icon" data-act="inv" data-id="${esc(p.id)}" data-d="-1" aria-label="One less">−</button><input type="number" min="0" value="${p.stock}" data-stock="${esc(p.id)}" aria-label="Stock of ${esc(p.name)}"><button class="icon" data-act="inv" data-id="${esc(p.id)}" data-d="1" aria-label="One more">+</button><button class="btn" style="min-height:36px;padding:4px 10px" data-act="inv" data-id="${esc(p.id)}" data-d="10">+10</button></span></td>
+    <td>${p.stock<=0?`<span class="st Cancelled">Sold out</span>`:p.stock<=B.lowStock?`<span class="st Ready">Low stock</span>`:`<span class="st Completed">In stock</span>`}</td>
+    <td><label class="chk"><input type="checkbox" data-feat="${esc(p.id)}" ${p.featured?"checked":""}> Show on storefront</label></td></tr>`).join("")}</tbody></table></div></div>`;
+}
+
+/* ---------- Reports ---------- */
+function reportsView(){
+  const os=api.orders().filter(o=>o.status!=="Cancelled");
+  const tk=dayKey(Date.now());
+  const days=[...Array(7)].map((_,i)=>{const t=Date.now()-(6-i)*864e5;const k=dayKey(t);const list=os.filter(o=>dayKey(o.date)===k);return{k,label:new Date(t).toLocaleDateString(B.locale,{weekday:"short",timeZone:B.timeZone}),rev:list.reduce((a,o)=>a+o.total,0),n:list.length}});
+  const td=days[6],yd=days[5],wk=days.reduce((a,d)=>a+d.rev,0),wn=days.reduce((a,d)=>a+d.n,0);
+  const max=Math.max(...days.map(d=>d.rev),1);
+  const s=sold(); const top=api.products().map(p=>({p,n:s[p.id]||0})).sort((a,b)=>b.n-a.n).slice(0,6); const tmax=Math.max(top[0]?.n||1,1);
+  const online=os.filter(o=>o.channel==="Online").reduce((a,o)=>a+o.total,0),all=os.reduce((a,o)=>a+o.total,0)||1;
+  const mix={}; os.forEach(o=>mix[o.payment]=(mix[o.payment]||0)+o.total);
+  return `<h2 style="font-size:20px">${!os.length?"No sales yet: figures appear as orders come in":`Today is ${td.rev>=yd.rev?"ahead of":"behind"} yesterday by ${money(Math.abs(td.rev-yd.rev))}`}</h2>
+   <div class="kpis">
+    <div class="kpi"><span>Revenue today</span><b>${money(td.rev)}</b><small>${td.n} orders · yesterday ${money(yd.rev)}</small></div>
+    <div class="kpi"><span>Last 7 days</span><b>${money(wk)}</b><small>${wn} orders</small></div>
+    <div class="kpi"><span>Average order</span><b>${money(wn?wk/wn:0)}</b><small>last 7 days</small></div>
+    <div class="kpi"><span>Online share</span><b>${Math.round(online/all*100)} %</b><small>of all revenue</small></div></div>
+   <div class="charts">
+    <div class="box"><h3>Revenue by day</h3><div class="cols">${days.map(d=>`<div class="col ${d.k===tk?"today":""}"><span class="v">${money(Math.round(d.rev)).replace(/\.00$/,"")}</span><span class="bb" style="height:${Math.max(2,d.rev/max*100)}%"></span><span class="d">${esc(d.label)}</span></div>`).join("")}</div></div>
+    <div class="box"><h3>Popular items (units sold)</h3>${top.map(x=>`<div class="hb"><span>${esc(x.p.name)}</span><span class="tr"><i style="width:${x.n/tmax*100}%"></i></span><span class="num">${x.n}</span></div>`).join("")}
+     <h3 style="margin-top:22px">Payment mix</h3>${Object.entries(mix).sort((a,b)=>b[1]-a[1]).map(([m,v])=>`<div class="hb"><span>${esc(m)}</span><span class="tr a"><i style="width:${v/all*100}%"></i></span><span class="num">${Math.round(v/all*100)} %</span></div>`).join("")}</div>
+   </div><p class="demo">Cancelled orders are left out of these figures.</p>`;
+}
+
+function photoSheet(id){
+  const p=api.product(id); if(!p)return;
+  const has=!!safeImg(p.image);
+  modal(`<h2>Photo: ${esc(p.name)}</h2><p class="mut">Shown on the online shop, the product page and the register. Pictures are shrunk to about 640 px so they load fast.</p>
+   <div style="border-radius:16px;overflow:hidden;aspect-ratio:4/3;max-width:420px;margin:14px 0;background:var(--surf)" id="ph-prev">${art(p)}</div>
+   <label class="f">${has?"Replace with another picture":"Choose a picture"}<input type="file" id="ph-file" data-id="${esc(id)}" accept="image/*"></label>
+   <span class="err" id="ph-err"></span>
+   <div class="tools" style="margin-top:12px">${has?`<button class="btn" data-act="rmphoto" data-id="${esc(id)}">Remove photo</button>`:""}<button class="btn pri" data-act="close">Done</button></div>`);
+}
+
+/* ---------- Routing ---------- */
+/* ---------- Employees ---------- */
+function staffStats(id){const os=api.orders().filter(o=>o.staffId===id&&o.status!=="Cancelled");return{os,n:os.length,rev:os.reduce((a,o)=>a+o.total,0)}}
+const seen=t=>t?when(t):"Never";
+function employeesView(){
+  const st=[...api.staff()].sort((a,b)=>((b.active!==false)-(a.active!==false))||a.name.localeCompare(b.name));
+  const act=st.filter(s=>s.active!==false);
+  return `<div class="sechead"><p class="mut" style="margin:0">${act.length} active · ${act.filter(s=>s.role==="Manager").length} manager${act.filter(s=>s.role==="Manager").length===1?"":"s"} · each person signs in with their own PIN, and sales they ring up are recorded under their name.</p>
+   <button class="btn pri" data-act="addstaff">${ic("plus")}Add employee</button></div>
+   <div class="sgrid">${st.map(s=>{const x=staffStats(s.id);return `<article class="scard ${s.active===false?"off":""}">
+    <div class="h"><span class="av">${esc(ini(s.name))}</span><div><b>${esc(s.name)}${s.id===myId()?" (you)":""}</b><small>${esc(s.role)}</small></div><span class="st ${s.active===false?"Cancelled":"Completed"}">${s.active===false?"Inactive":"Active"}</span></div>
+    <dl><dt>Email</dt><dd>${esc(s.email||"—")}</dd><dt>Phone</dt><dd>${esc(s.phone||"—")}</dd><dt>Last sign-in</dt><dd>${esc(seen(s.lastLogin))}</dd><dt>Sales</dt><dd>${x.n} · ${money(x.rev)}</dd></dl>
+    <button class="btn soft" data-act="viewstaff" data-id="${esc(s.id)}">View account</button></article>`}).join("")}</div>`;
+}
+function pinFields(p){return `<label class="f">New PIN (4 to 8 digits)<input id="${p}-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
+  <label class="f">Repeat new PIN<input id="${p}-pin2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>`}
+function staffForm(s){return `<label class="f">Full name<input id="sf-name" value="${esc(s?s.name:"")}" autocomplete="off"></label>
+  <label class="f">Role<select id="sf-role">${ROLES.map(r=>`<option ${s&&s.role===r?"selected":""}>${r}</option>`).join("")}</select></label>
+  <label class="f">Email (optional)<input id="sf-email" type="email" value="${esc(s?s.email:"")}" autocomplete="off"></label>
+  <label class="f">Phone (optional)<input id="sf-phone" type="tel" value="${esc(s?s.phone:"")}" autocomplete="off"></label>`}
+function addStaffSheet(){
+  modal(`<h2>Add employee</h2><p class="mut">They'll sign in to this workspace with the PIN you set. Managers also see Reports and Employees.</p>
+   <form id="add-staff" class="fgrid" novalidate>${staffForm(null)}${pinFields("as")}<span class="err full" id="as-err"></span>
+   <button class="btn pri big full">Add employee</button></form>`,"wide");
+}
+function accountSheet(id){
+  const s=api.staff().find(x=>x.id===id); if(!s)return;
+  const x=staffStats(id), self=id===myId();
+  modal(`<div class="acc-h"><span class="av">${esc(ini(s.name))}</span><div><h2>${esc(s.name)}${self?" (you)":""}</h2><span class="mut">${esc(s.role)} · ${s.active===false?"Inactive":"Active"}</span></div></div>
+   <div class="mini"><div>Sales<b>${x.n}</b></div><div>Revenue<b>${money(x.rev)}</b></div><div>Last sign-in<b style="font-size:14px">${esc(seen(s.lastLogin))}</b></div><div>Joined<b style="font-size:14px">${esc(new Date(s.created||Date.now()).toLocaleDateString(B.locale,{timeZone:B.timeZone,month:"short",day:"numeric",year:"numeric"}))}</b></div></div>
+   <form id="acc-form" class="fgrid" data-id="${esc(id)}" novalidate>${staffForm(s)}<button class="btn pri full">Save details</button></form>
+   <form id="pin-form" class="fsec" data-id="${esc(id)}" novalidate><h3>Set a new PIN</h3><div class="fgrid">${pinFields("pf")}</div><span class="err" id="pf-err"></span><button class="btn">Set PIN</button></form>
+   <div class="fsec"><h3>Recent sales</h3>${x.os.length?`<div class="scroll"><table class="t"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th class="num">Total</th></tr></thead><tbody>${x.os.slice(0,8).map(o=>`<tr><td>${esc(o.id)}</td><td class="nowrap">${esc(when(o.date))}</td><td>${esc(o.customer)}</td><td class="num">${money(o.total)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mut" style="margin:0">No sales rung up yet.</p>`}</div>
+   ${self?"":`<div class="fsec"><h3>Access</h3><p class="mut" style="margin:0">${s.active===false?"This account can't sign in. Reactivate it to restore access.":"Deactivating stops this PIN from working. Their past sales stay on record."}</p><button class="btn" data-act="toggleactive" data-id="${esc(id)}">${s.active===false?"Reactivate account":"Deactivate account"}</button></div>`}`,"wide");
+}
+function myAccountSheet(){
+  const s=me(); if(!s)return;
+  modal(`<div class="acc-h"><span class="av">${esc(ini(s.name))}</span><div><h2>${esc(s.name)}</h2><span class="mut">${esc(s.role)}</span></div></div>
+   <form id="mypin-form" class="fsec" style="border:0;margin:0;padding:0" novalidate><h3>Change my PIN</h3>
+    <label class="f">Current PIN<input id="mp-cur" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password"></label>
+    <div class="fgrid">${pinFields("mp")}</div><span class="err" id="mp-err"></span><button class="btn pri">Change PIN</button></form>
+   <div class="fsec">${isMgr()?`<a class="btn" href="#employees" data-act="close">Manage employees</a>`:""}<button class="btn" data-act="logout">Lock and sign out</button></div>`);
+}
+const KINDS=[["loaf","Loaf"],["baguette","Baguette"],["croissant","Croissant"],["bun","Bun"],["slice","Cake slice"],["torte","Whole cake"],["cookie","Cookie"],["cup","Hot drink"],["glass","Cold drink"]];
+function addProductSheet(){
+  modal(`<h2>Add product</h2><p class="mut">It appears on the online shop and the register as soon as you save.</p>
+   <form id="add-prod" class="fgrid" novalidate>
+    <label class="f full">Name<input id="ap-name" autocomplete="off"></label>
+    <label class="f">Category<select id="ap-cat">${CATS.map(c=>`<option>${c}</option>`).join("")}</select></label>
+    <label class="f">Picture<select id="ap-kind">${KINDS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></label>
+    <label class="f">Price (${esc(B.currency)})<input id="ap-price" type="number" min="0" step="0.05" inputmode="decimal"></label>
+    <label class="f">Stock<input id="ap-stock" type="number" min="0" step="1" inputmode="numeric" value="10"></label>
+    <label class="f full">Description<textarea id="ap-desc"></textarea></label>
+    <label class="f full">Photo (optional)<input id="ap-photo" type="file" accept="image/*"><span class="mut" style="font-weight:400;font-size:13px">Without a photo, a drawing in the colour below is shown.</span></label>
+    <div class="full" id="ap-prev" hidden style="border-radius:14px;overflow:hidden;max-width:260px;aspect-ratio:4/3"></div>
+    <label class="f">Colour<input id="ap-color" type="color" value="#c98a4b" style="padding:4px"></label>
+    <label class="chk" style="align-self:end;min-height:44px"><input type="checkbox" id="ap-feat"> Feature on the storefront</label>
+    <span class="err full" id="ap-err"></span><button class="btn pri big full">Add product</button></form>`,"wide");
+}
+function pinPair(p){const a=document.getElementById(p+"-pin").value.trim(),b=document.getElementById(p+"-pin2").value.trim();if(!api.validPin(a))return [null,"PIN must be 4 to 8 digits"];if(a!==b)return [null,"The two PINs don't match"];return [a,""]}
+const showErr=(id,msg)=>{const el=document.getElementById(id);if(el)el.textContent=msg;if(msg)toast(msg,"bad")};
+const activeMgrs=()=>api.staff().filter(s=>s.active!==false&&s.role==="Manager");
+
+function photoSheet(id){
+  const p=api.product(id); if(!p)return;
+  const has=!!safeImg(p.image);
+  modal(`<h2>Photo: ${esc(p.name)}</h2><p class="mut">Shown on the online shop, the product page and the register. Pictures are shrunk to about 640 px so they load fast.</p>
+   <div style="border-radius:16px;overflow:hidden;aspect-ratio:4/3;max-width:420px;margin:14px 0;background:var(--surf)" id="ph-prev">${art(p)}</div>
+   <label class="f">${has?"Replace with another picture":"Choose a picture"}<input type="file" id="ph-file" data-id="${esc(id)}" accept="image/*"></label>
+   <span class="err" id="ph-err"></span>
+   <div class="tools" style="margin-top:12px">${has?`<button class="btn" data-act="rmphoto" data-id="${esc(id)}">Remove photo</button>`:""}<button class="btn pri" data-act="close">Done</button></div>`);
+}
+
+/* ---------- Routing ---------- */
+const VIEWS={orders:ordersView,register:registerView,inventory:inventoryView,reports:reportsView,employees:employeesView};
+const MGR_ONLY=["reports","employees"];
+function view(){const h=location.hash.slice(1);return VIEWS[h]&&(!MGR_ONLY.includes(h)||isMgr())?h:"orders"}
+let shellKey="",lockKey="";
+function render(){
+  const m=me();
+  if(!m){const k=[api.mode(),api.staffReady(),api.needsSetup(),api.isSlow(),!!api.error()].join();if(document.getElementById("main")||k!==lockKey||!root.firstChild){lockKey=k;lock()}shellKey="";return}
+  lockKey="";
+  const sk=m.id+m.role+m.name+api.mode();
+  if(!document.getElementById("main")||sk!==shellKey){shell();shellKey=sk}
+  const v=view();
+  document.querySelectorAll(".snav a[data-r]").forEach(a=>a.classList.toggle("on",a.dataset.r===v));
+  document.getElementById("ttl").textContent=TITLES[v];
+  document.getElementById("main").innerHTML=VIEWS[v]();
+  if(v==="register"){renderGrid();renderCart()} if(v==="orders")renderOrders();
+  counts();
+}
+function soft(){
+  if(!me()||!document.getElementById("main")||(me().id+me().role+me().name+api.mode())!==shellKey){render();return}
+  const v=view(); const y=scrollY;
+  const ae=document.activeElement,fid=ae&&ae.id&&document.getElementById("main").contains(ae)?ae.id:null,val=fid?ae.value:null;
+  if(v==="register"){renderGrid();renderCart()} else if(v==="orders")renderOrders(); else render();
+  if(fid){const el=document.getElementById(fid);if(el&&el!==document.activeElement){el.value=val;el.focus()}}
+  counts(); scrollTo(0,y);
+}const panelHidden=()=>{const d=document.getElementById("od");return !d||!d.offsetParent};
+
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-act]"); if(!b)return;
+  const a=b.dataset.act,id=b.dataset.id;
+  if(a==="sel"){if(e.target.closest("button,select"))return;sel=id;document.querySelectorAll(".oc").forEach(c=>c.classList.toggle("sel",c.dataset.id===id));renderDetails()}
+  else if(a==="details"){sel=id;document.querySelectorAll(".oc").forEach(c=>c.classList.toggle("sel",c.dataset.id===id));renderDetails();if(panelHidden())modal(detailsHTML(api.orders().find(o=>o.id===id)))}
+  else if(a==="advance"){sel=id;try{await api.setStatus(id,b.dataset.to);toast(`${id} marked ${b.dataset.to.toLowerCase()}`,"ok")}catch(err){toast(api.errMsg(err),"bad")}renderOrders();counts()}
+  else if(a==="receipt"){const o=api.orders().find(x=>x.id===id);if(o)showReceipt(o,false)}
+  else if(a==="more"){OF.limit+=12;renderOrders()}
+  else if(a==="bell"){OF.status="Preparing";if(view()!=="orders")location.hash="orders";else render()}
+  else if(a==="add"){const p=api.product(id);if((cart[id]||0)>=p.stock){toast(`No more ${p.name} in stock`,"bad");return}cart[id]=(cart[id]||0)+1;renderGrid();renderCart()}
+  else if(a==="q"){const p=api.product(id);const n=(cart[id]||0)+(+b.dataset.d);if(n>p.stock){toast(`Only ${p.stock} ${p.name} in stock`,"bad");return}if(n<=0)delete cart[id];else cart[id]=n;renderGrid();renderCart()}
+  else if(a==="rm"){delete cart[id];renderGrid();renderCart()}
+  else if(a==="clearcart"){cart={};renderGrid();renderCart()}
+  else if(a==="cat"){F.cat=b.dataset.c;renderGrid()}
+  else if(a==="pay"){pay=b.dataset.m;tendered="";renderCart()}
+  else if(a==="charge")charge();
+  else if(a==="tocart"){e.preventDefault();document.getElementById("cart").scrollIntoView({behavior:"smooth"})}
+  else if(a==="copyr"){const o=api.orders().find(x=>x.id===id);try{await navigator.clipboard.writeText(receiptText(o));toast("Bill copied","ok")}catch(err){toast("Copy isn't allowed here","bad")}}
+  else if(a==="inv"){const p=api.product(id);api.setStock(id,p.stock+(+b.dataset.d)).then(soft,err=>toast(api.errMsg(err),"bad"))}
+  else if(a==="reset"){b.textContent==="Tap again to reset"?(api.reset(),cart={},sel=null,toast("Demo data restored","ok"),render()):(b.textContent="Tap again to reset",setTimeout(()=>{if(b.isConnected)b.textContent="Reset demo data"},3000))}
+  else if(a==="logout"){e.preventDefault();closeModal();cart={};await api.logout();root.innerHTML="";render()}
+  else if(a==="account")myAccountSheet();
+  else if(a==="addstaff")addStaffSheet();
+  else if(a==="viewstaff")accountSheet(id);
+  else if(a==="addprod")addProductSheet();
+  else if(a==="photo")photoSheet(id);
+  else if(a==="rmphoto"){try{await api.saveProduct(id,{image:""});toast("Photo removed","ok");photoSheet(id)}catch(err){toast(api.errMsg(err),"bad")}}
+  else if(a==="toggleactive"){const s=api.staff().find(x=>x.id===id);if(!s)return;const off=s.active!==false;
+    if(off&&s.role==="Manager"&&activeMgrs().length<=1){toast("Keep at least one active manager","bad");return}
+    if(off&&b.textContent!=="Tap again to confirm"){b.textContent="Tap again to confirm";setTimeout(()=>{if(b.isConnected)b.textContent="Deactivate account"},3000);return}
+    try{await api.updateStaff(id,{active:!off});toast(off?`${s.name} deactivated`:`${s.name} reactivated`,"ok");accountSheet(id)}catch(err){toast(err.message,"bad")}}
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.id==="q"){F.q=t.value;renderGrid()}
+  else if(t.id==="oq"){OF.q=t.value;renderOrders()}
+  else if(t.id==="cust")cust=t.value;
+  else if(t.id==="tend"){tendered=t.value;const total=calc(cartItems(),disc).total;const c=document.getElementById("chg");const short=tendered!==""&&+tendered<total;t.classList.toggle("invalid",short);c.className=short?"err":"mut";c.textContent=short?`Short by ${money(total-tendered)}`:tendered!==""?`Change due ${money(tendered-total)}`:"Leave blank for exact cash"}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.id==="sort"){F.sort=t.value;renderGrid()}
+  else if(t.id==="instock"){F.instock=t.checked;renderGrid()}
+  else if(t.id==="dtype"||t.id==="dval"){disc={type:document.getElementById("dtype").value,value:Math.max(0,+document.getElementById("dval").value||0)};if(disc.type==="%"&&disc.value>100){disc.value=100;toast("Discount capped at 100 %","bad")}renderCart()}
+  else if(t.id==="och"){OF.channel=t.value;OF.limit=12;renderOrders()}
+  else if(t.id==="ost"){OF.status=t.value;OF.limit=12;renderOrders()}
+  else if(t.classList.contains("ostat")){const oid=t.dataset.id,st=t.value;api.setStatus(oid,st).then(()=>{toast(`${oid} marked ${st.toLowerCase()}`,"ok");if(document.getElementById("overlay"))closeModal();renderOrders();counts()},err=>toast(api.errMsg(err),"bad"))}
+  else if(t.id==="ph-file"&&t.files[0]){const pid=t.dataset.id,box=document.getElementById("ph-prev");box.innerHTML=`<div class="empty" style="border:0;height:100%;display:grid;place-items:center">Uploading…</div>`;
+    resizeImage(t.files[0]).then(img=>api.saveProduct(pid,{image:img})).then(()=>{toast("Photo saved","ok");photoSheet(pid)},err=>{document.getElementById("ph-err").textContent=api.errMsg(err);toast(api.errMsg(err),"bad");const pp=api.product(pid);if(box&&pp)box.innerHTML=art(pp)})}
+  else if(t.id==="ap-photo"&&t.files[0]){const box=document.getElementById("ap-prev");resizeImage(t.files[0]).then(img=>{box.hidden=false;box.innerHTML=`<img class="photo" src="${esc(img)}" alt="">`},err=>{t.value="";showErr("ap-err",err.message)})}
+  else if(t.dataset.stock){api.setStock(t.dataset.stock,+t.value).then(soft,err=>toast(api.errMsg(err),"bad"))}
+  else if(t.dataset.price){const v=+t.value;if(!(v>=0)||t.value===""){toast("Enter a valid price","bad");soft();return}api.setPrice(t.dataset.price,v).then(()=>toast("Price updated","ok"),err=>toast(api.errMsg(err),"bad"))}
+  else if(t.dataset.feat){const on=t.checked;api.setFeatured(t.dataset.feat,on).then(()=>toast(on?"Now featured on the storefront":"Removed from featured","ok"),err=>toast(api.errMsg(err),"bad"))}
+});
+document.addEventListener("submit",e=>{
+  e.preventDefault();
+  submitForm(e.target);
+});
+async function submitForm(t){
+  const id=t.id, v=x=>{const el=document.getElementById(x);return el?el.value.trim():""};
+  try{
+    if(id==="pin"){const el=document.getElementById("pinv"),nm=v("lg-name").replace(/\s+/g," ").toLowerCase();
+      if(!nm)return showErr("lg-err","Enter your name");if(!el.value.trim())return showErr("lg-err","Enter your PIN");
+      const btn=t.querySelector("button");btn.classList.add("busy");
+      let s;try{s=await api.login(v("lg-name"),el.value.trim())}catch(err){btn.classList.remove("busy");el.classList.add("invalid");el.value="";el.focus();showErr("lg-err",err.message);return}
+      render();toast(`Welcome, ${s.name.split(" ")[0]}`,"ok");}
+    else if(id==="setup"){const name=v("su-name"),a=v("su-pin"),b=v("su-pin2");
+      if(name.length<2)return showErr("su-err","Enter your name");if(!api.validPin(a))return showErr("su-err","PIN must be 4 to 8 digits");if(a!==b)return showErr("su-err","The two PINs don't match");
+      await api.setup(name,a);toast("Manager account created","ok");render()}
+    else if(id==="add-staff"){const name=v("sf-name");if(name.length<2)return showErr("as-err","Enter the employee's name");const[pin,er]=pinPair("as");if(er)return showErr("as-err",er);
+      const s=await api.addStaff({name,role:v("sf-role"),email:v("sf-email"),phone:v("sf-phone"),pin});closeModal();toast(`${s.name} added`,"ok")}
+    else if(id==="acc-form"){const sid=t.dataset.id,s=api.staff().find(x=>x.id===sid),name=v("sf-name"),role=v("sf-role");if(name.length<2)return toast("Enter a name","bad");
+      if(s.role==="Manager"&&role!=="Manager"&&s.active!==false&&activeMgrs().length<=1)return toast("Keep at least one active manager","bad");
+      await api.updateStaff(sid,{name,role,email:v("sf-email"),phone:v("sf-phone")});toast("Details saved","ok");accountSheet(sid)}
+    else if(id==="pin-form"){const[pin,er]=pinPair("pf");if(er)return showErr("pf-err",er);await api.setPin(t.dataset.id,pin);t.reset();showErr("pf-err","");toast("PIN updated","ok")}
+    else if(id==="mypin-form"){if(!v("mp-cur"))return showErr("mp-err","Enter your current PIN");const[pin,er]=pinPair("mp");if(er)return showErr("mp-err",er);await api.changeMyPin(v("mp-cur"),pin);closeModal();toast("Your PIN has been changed","ok")}
+    else if(id==="add-prod"){const name=v("ap-name"),price=+v("ap-price"),stock=+v("ap-stock");
+      if(name.length<2)return showErr("ap-err","Enter a product name");if(v("ap-price")===""||!(price>=0))return showErr("ap-err","Enter a valid price");if(!(stock>=0))return showErr("ap-err","Enter a stock count of 0 or more");
+      const btn=t.querySelector("button.big");btn.classList.add("busy");btn.textContent="Saving…";
+      let image="";const f=document.getElementById("ap-photo").files[0];if(f){try{image=await resizeImage(f)}catch(e){btn.classList.remove("busy");btn.textContent="Add product";return showErr("ap-err",e.message)}}
+      try{await api.addProduct({name,cat:v("ap-cat"),kind:v("ap-kind"),price:App.r2(price),stock:Math.round(stock),desc:v("ap-desc"),color:v("ap-color"),featured:document.getElementById("ap-feat").checked,image})}catch(e){btn.classList.remove("busy");btn.textContent="Add product";throw e}closeModal();toast(`${name} added to the menu`,"ok")}
+  }catch(err){const msg=err.message||String(err);toast(msg,"bad");const el=t.querySelector(".err");if(el)el.textContent=msg}
+}
+window.addEventListener("hashchange",render);
+api.onChange(soft);
+render();
+}
+</script>
+</body>
+</html>
